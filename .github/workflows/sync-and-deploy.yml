@@ -1,0 +1,66 @@
+name: Sync verification data and deploy Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 毎日 23:30 JST（=14:30 UTC）に同期。不要ならこの schedule を削除
+    - cron: "30 14 * * *"
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      # 競馬プログラム側リポジトリから data/verification だけ取得する。
+      # 事前に Settings > Secrets and variables > Actions > Variables に
+      # SOURCE_REPO（例: your-name/NKScraper2）と任意で SOURCE_BRANCH を設定。
+      - name: Checkout source repo (verification data only)
+        if: vars.SOURCE_REPO != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.SOURCE_REPO }}
+          ref: ${{ vars.SOURCE_BRANCH || 'main' }}
+          path: _source
+          sparse-checkout: data/verification
+
+      - name: Sync data
+        if: vars.SOURCE_REPO != ''
+        run: |
+          mkdir -p data/verification
+          if [ -d _source/data/verification ]; then
+            rsync -a --delete --exclude='.gitkeep' _source/data/verification/ data/verification/
+          fi
+          rm -rf _source
+          if [ -n "$(git status --porcelain data/verification)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/verification
+            git commit -m "Sync verification data"
+            git push
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
