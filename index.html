@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競馬予想 実績ページ</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <h1>競馬予想 実績ページ</h1>
+  <p id="subtitle">全レース予想の検証結果を、外れも含めて公開しています。</p>
+  <p class="links"><a id="note-link" href="#" hidden>noteで予想を見る</a></p>
+</header>
+<main>
+  <section class="controls">
+    <label>期間
+      <select id="period"></select>
+    </label>
+    <span id="updated" class="muted"></span>
+  </section>
+  <div id="error" class="error" hidden></div>
+  <section id="cards" class="cards"></section>
+  <section>
+    <h2>推移（週次・日次）</h2>
+    <div id="trend"></div>
+  </section>
+  <section>
+    <h2>中央・地方別</h2>
+    <div id="category"></div>
+  </section>
+  <section>
+    <h2>印別成績</h2>
+    <div id="marks"></div>
+  </section>
+  <section>
+    <h2>会場別成績</h2>
+    <div id="venues"></div>
+  </section>
+  <section>
+    <h2>軸信頼度ランク別</h2>
+    <div id="axis"></div>
+  </section>
+  <section>
+    <h2>券種別（Aプラン内訳）</h2>
+    <div id="bettypes"></div>
+  </section>
+  <section>
+    <h2>集計条件</h2>
+    <div id="conditions" class="muted"></div>
+  </section>
+</main>
+<footer class="muted">予想は情報提供であり、的中・回収を保証するものではありません。</footer>
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
